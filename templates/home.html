@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Home — Crop System{% endblock %}
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+<section class="home-hero">
+  <div class="home-hero-badge">🌱 ML-Powered Platform</div>
+  <h1>Grow smarter with<br><em>data-driven</em> crop advice</h1>
+  <p>Enter your soil and climate data. Get an instant crop recommendation powered by a trained Random Forest model.</p>
+  <div class="home-hero-btns">
+    <a href="/predict" class="btn btn-primary" style="padding:.75rem 2rem; font-size:1rem;">🌾 Start Predicting</a>
+    <a href="/report"  class="btn btn-outline" style="padding:.75rem 2rem; font-size:1rem;">📄 View Report</a>
+  </div>
+</section>
+
+<div class="home-divider"></div>
+
+<!-- ── Stats row ─────────────────────────────────────────────────────────── -->
+<div class="stats-row">
+  <div class="stat-cell">
+    <div class="stat-num">22</div>
+    <div class="stat-label">Crops Supported</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">7</div>
+    <div class="stat-label">Input Parameters</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">99%</div>
+    <div class="stat-label">Model Accuracy</div>
+  </div>
+</div>
+
+<!-- ── How it works ───────────────────────────────────────────────────────── -->
+<div class="steps-row">
+  <div class="step">
+    <div class="step-num">STEP 01</div>
+    <div class="step-icon">📋</div>
+    <h3>Enter your data</h3>
+    <p>Provide soil nutrient values — Nitrogen, Phosphorus, Potassium — along with temperature, humidity, pH, and rainfall.</p>
+  </div>
+  <div class="step">
+    <div class="step-num">STEP 02</div>
+    <div class="step-icon">🤖</div>
+    <h3>ML analysis</h3>
+    <p>Our Random Forest classifier processes your inputs instantly against patterns learned from thousands of crop records.</p>
+  </div>
+  <div class="step">
+    <div class="step-num">STEP 03</div>
+    <div class="step-icon">🌾</div>
+    <h3>Get your result</h3>
+    <p>Receive your recommended crop and download a formatted report to keep for your records.</p>
+  </div>
+</div>
+
+<!-- ── Feature pills ─────────────────────────────────────────────────────── -->
+<div class="pills-row">
+  <span class="pill">🧬 Random Forest Model</span>
+  <span class="pill">🌍 Region-aware inputs</span>
+  <span class="pill">📊 N · P · K analysis</span>
+  <span class="pill">🌡 Climate factors</span>
+  <span class="pill">📄 Downloadable report</span>
+  <span class="pill">🔒 Secure login</span>
+</div>
+
+<!-- ── Recent predictions ─────────────────────────────────────────────────── -->
+<div class="recent-section">
+  <div class="recent-header">
+    <h2>Recent Predictions</h2>
+    {% if history %}
+    <a href="/predict" class="btn btn-outline" style="padding:.4rem 1rem; font-size:.82rem;">+ New</a>
+    {% endif %}
+  </div>
+
+  {% if history %}
+    <div class="recent-list">
+      {% for item in history %}
+      <div class="recent-item">
+        <div class="recent-left">
+          <span class="recent-emoji">{{ item.emoji }}</span>
+          <div>
+            <div class="recent-crop">{{ item.crop }}</div>
+            <div class="recent-date">{{ item.date }}</div>
+          </div>
+        </div>
+        <span class="recent-badge">Recommended</span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="es-icon">🌱</div>
+      <h3>No predictions yet</h3>
+      <p>Make your first prediction to see results here.</p>
+      <a href="/predict" class="btn btn-primary">Start Predicting →</a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- ── CTA strip ──────────────────────────────────────────────────────────── -->
+<div class="cta-strip">
+  <div>
+    <h2>Ready to find your best crop?</h2>
+    <p>It takes less than a minute. Just enter your field data and let the model do the rest.</p>
+  </div>
+  <a href="/predict" class="btn btn-amber" style="white-space:nowrap; padding:.75rem 2rem;">🌾 Predict Now</a>
+</div>
+
+{% endblock %}

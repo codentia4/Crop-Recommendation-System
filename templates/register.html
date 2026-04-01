@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Crop System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="waveCanvas"></canvas>
+
+<div class="auth-root">
+  <div class="auth-split" style="max-width:920px;">
+    <div class="auth-panel">
+      <div class="auth-panel-logo">🌱 Crop<span>System</span></div>
+      <p>Join thousands of farmers using data-driven insights to choose the best crop for their soil and climate.</p>
+      <ul>
+        <li>✔ Free to use</li>
+        <li>✔ Instant predictions</li>
+        <li>✔ Secure & private</li>
+        <li>✔ Offline-ready reports</li>
+      </ul>
+    </div>
+    <div class="auth-form">
+      <h2>Create your account</h2>
+      <p class="sub">Fill in the details below to get started.</p>
+      {% if error %}
+      <div class="alert alert-danger"><span>❌</span><span>{{ error }}</span></div>
+      {% endif %}
+      <form method="post">
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" name="full_name" placeholder="John Farmer" value="{{ request.form.full_name or '' }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            <input class="form-control" name="mobile" placeholder="+91 98765 43210" value="{{ request.form.mobile or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" name="email" type="email" placeholder="you@example.com" value="{{ request.form.email or '' }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location / District</label>
+            <input class="form-control" name="location" placeholder="Village, District" value="{{ request.form.location or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input class="form-control" name="username" placeholder="john_farmer" value="{{ request.form.username or '' }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-control" name="password" type="password" placeholder="Min. 6 characters" required autocomplete="new-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full mt-2">Create Account →</button>
+      </form>
+      <div class="auth-divider"></div>
+      <p class="auth-bottom">Already have an account? <a href="/">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById("waveCanvas");
+  const ctx = canvas.getContext("2d");
+  let W, H, t = 0;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  const waves = [
+    { amp: 55, freq: 1.4, speed: 0.0007, yBase: 0.82, color: "rgba(61,92,53,0.13)" },
+    { amp: 45, freq: 1.9, speed: 0.0011, yBase: 0.70, color: "rgba(90,125,79,0.11)" },
+    { amp: 38, freq: 2.3, speed: 0.0009, yBase: 0.90, color: "rgba(192,122,42,0.08)" },
+    { amp: 32, freq: 2.8, speed: 0.0015, yBase: 0.55, color: "rgba(138,171,126,0.09)" },
+    { amp: 25, freq: 3.4, speed: 0.0018, yBase: 0.40, color: "rgba(200,221,194,0.10)" },
+    { amp: 15, freq: 4.1, speed: 0.0022, yBase: 0.28, color: "rgba(90,125,79,0.07)"  },
+  ];
+  function drawWave(w, time) {
+    const phase = time * w.speed * Math.PI * 2, yC = H * w.yBase;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 3) {
+      const n = x / W;
+      ctx.lineTo(x, yC + Math.sin(n * w.freq * Math.PI * 2 + phase) * w.amp
+                       + Math.sin(n * w.freq * 0.5 * Math.PI * 2 + phase * 0.7) * w.amp * 0.4);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = w.color; ctx.fill();
+  }
+  function draw() { ctx.clearRect(0,0,W,H); t++; waves.forEach(w => drawWave(w, t)); requestAnimationFrame(draw); }
+  window.addEventListener("resize", resize);
+  resize(); draw();
+})();
+</script>
+</body>
+</html>

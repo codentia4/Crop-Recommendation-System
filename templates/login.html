@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Crop System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<canvas id="waveCanvas"></canvas>
+
+<div class="auth-root">
+  <div class="auth-split">
+    <div class="auth-panel">
+      <div class="auth-panel-logo">🌱 Crop<span>System</span></div>
+      <p>Smart crop recommendations powered by machine learning — built for farmers, agronomists, and soil scientists.</p>
+      <ul>
+        <li>✔ ML-based crop prediction</li>
+        <li>✔ Soil & climate analysis</li>
+        <li>✔ Downloadable reports</li>
+        <li>✔ Farmer-friendly interface</li>
+      </ul>
+    </div>
+    <div class="auth-form">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to access your crop recommendations.</p>
+      {% if error %}
+      <div class="alert alert-danger"><span>❌</span><span>{{ error }}</span></div>
+      {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}"><span>✅</span><span>{{ message }}</span></div>
+        {% endfor %}
+      {% endwith %}
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-control" name="email" type="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-control" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full mt-2">Sign In →</button>
+      </form>
+      <div class="auth-divider"></div>
+      <p class="auth-bottom">Don't have an account? <a href="/register">Create one for free</a></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById("waveCanvas");
+  const ctx = canvas.getContext("2d");
+  let W, H, t = 0;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  const waves = [
+    { amp: 55, freq: 1.4, speed: 0.0007, yBase: 0.82, color: "rgba(61,92,53,0.13)" },
+    { amp: 45, freq: 1.9, speed: 0.0011, yBase: 0.70, color: "rgba(90,125,79,0.11)" },
+    { amp: 38, freq: 2.3, speed: 0.0009, yBase: 0.90, color: "rgba(192,122,42,0.08)" },
+    { amp: 32, freq: 2.8, speed: 0.0015, yBase: 0.55, color: "rgba(138,171,126,0.09)" },
+    { amp: 25, freq: 3.4, speed: 0.0018, yBase: 0.40, color: "rgba(200,221,194,0.10)" },
+    { amp: 15, freq: 4.1, speed: 0.0022, yBase: 0.28, color: "rgba(90,125,79,0.07)"  },
+  ];
+  function drawWave(w, time) {
+    const phase = time * w.speed * Math.PI * 2, yC = H * w.yBase;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 3) {
+      const n = x / W;
+      ctx.lineTo(x, yC + Math.sin(n * w.freq * Math.PI * 2 + phase) * w.amp
+                       + Math.sin(n * w.freq * 0.5 * Math.PI * 2 + phase * 0.7) * w.amp * 0.4);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = w.color; ctx.fill();
+  }
+  function draw() { ctx.clearRect(0,0,W,H); t++; waves.forEach(w => drawWave(w, t)); requestAnimationFrame(draw); }
+  window.addEventListener("resize", resize);
+  resize(); draw();
+})();
+</script>
+</body>
+</html>

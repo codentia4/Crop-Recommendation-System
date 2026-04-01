@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Crop Report — Crop System{% endblock %}
+{% block content %}
+
+<div class="mb-2">
+  <p class="section-eyebrow">Summary</p>
+  <h1 class="page-title">📄 Crop Report</h1>
+  <p class="page-sub">Your personalised crop recommendation based on submitted data.</p>
+</div>
+
+<!-- Hero result header -->
+<div class="report-header mt-3">
+  <div class="rh-emoji">{{ emoji }}</div>
+  <div>
+    <p style="font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--straw); margin-bottom:.25rem;">Recommended Crop</p>
+    <h2>{{ crop | capitalize }}</h2>
+    <p>Generated on {{ predicted_at }}</p>
+  </div>
+</div>
+
+<div class="grid-2">
+
+  <!-- Farmer info -->
+  <div class="card">
+    <p class="section-eyebrow">Farmer Details</p>
+    <table class="report-table mt-2">
+      <tr><td>👤 Farmer Name</td><td>{{ user }}</td></tr>
+      <tr><td>🔑 Username</td><td>{{ username }}</td></tr>
+      <tr><td>📍 Location</td><td>{{ location }}</td></tr>
+      <tr><td>🕐 Predicted At</td><td>{{ predicted_at }}</td></tr>
+    </table>
+  </div>
+
+  <!-- Crop info -->
+  <div class="card">
+    <p class="section-eyebrow">Recommendation</p>
+    <table class="report-table mt-2">
+      <tr><td>🌾 Crop Name</td><td style="font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--moss);">{{ crop | capitalize }}</td></tr>
+      <tr><td>🤖 Model Used</td><td>Random Forest Classifier</td></tr>
+      <tr><td>📊 Training Data</td><td>Crop Recommendation Dataset</td></tr>
+      <tr><td>✅ Status</td><td><span style="color:var(--moss); font-weight:600;">Prediction Complete</span></td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- Soil & climate inputs -->
+{% if inputs %}
+<div class="card mt-3">
+  <p class="section-eyebrow">Input Data Used</p>
+  <div class="report-inputs-grid mt-2">
+    {% set labels = ['Nitrogen (N)', 'Phosphorus (P)', 'Potassium (K)', 'Temperature', 'Humidity', 'pH Value', 'Rainfall'] %}
+    {% set units  = ['mg/kg', 'mg/kg', 'mg/kg', '°C', '%', '', 'mm'] %}
+    {% for i in range(inputs|length) %}
+    <div class="input-chip">
+      <span class="ic-label">{{ labels[i] }}</span>
+      <span class="ic-val">{{ inputs[i] }}<small style="font-size:.65rem; font-weight:400; margin-left:.15rem; color:var(--text-3);">{{ units[i] }}</small></span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div style="margin-top:1.75rem; display:flex; gap:.75rem; flex-wrap:wrap;">
+  <a href="/download" class="btn btn-amber">⬇ Download Report (.pdf)</a>
+  <a href="/predict"  class="btn btn-outline">🔄 New Prediction</a>
+  <a href="/home"     class="btn btn-outline">← Back to Home</a>
+</div>
+
+{% endblock %}

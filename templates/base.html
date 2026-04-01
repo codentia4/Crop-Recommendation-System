@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Crop Recommendation{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Soft wave background canvas -->
+<canvas id="waveCanvas"></canvas>
+
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/home">🌱 Crop<span>System</span></a>
+    <div class="nav-links">
+      <a href="/home"    {% if request.path == '/home'    %}class="active"{% endif %}>Home</a>
+      <a href="/predict" {% if request.path == '/predict' %}class="active"{% endif %}>Predict</a>
+      <a href="/report"  {% if request.path == '/report'  %}class="active"{% endif %}>Report</a>
+      <a href="/logout" class="nav-logout">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  {# Flash messages #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+          <span>{% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}⚠️{% endif %}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('waveCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  /* ── Wave layers ────────────────────────────────────────────────────────
+     Each wave has:
+       amp      – vertical amplitude in px
+       freq     – horizontal frequency (cycles across screen)
+       speed    – how fast time advances for this layer
+       yBase    – vertical centre as fraction of H
+       color    – rgba fill
+  ─────────────────────────────────────────────────────────────────────── */
+  const waves = [
+    // Bottom-most, widest, darkest green
+    { amp: 55, freq: 1.4, speed: 0.0007, yBase: 0.82, color: 'rgba(61,92,53,0.13)' },
+    // Mid-back layer, sage green
+    { amp: 45, freq: 1.9, speed: 0.0011, yBase: 0.70, color: 'rgba(90,125,79,0.11)' },
+    // Amber/warm accent wave, very low
+    { amp: 38, freq: 2.3, speed: 0.0009, yBase: 0.90, color: 'rgba(192,122,42,0.08)' },
+    // Upper-mid, lighter sage
+    { amp: 32, freq: 2.8, speed: 0.0015, yBase: 0.55, color: 'rgba(138,171,126,0.09)' },
+    // Top layer, very light mint
+    { amp: 25, freq: 3.4, speed: 0.0018, yBase: 0.40, color: 'rgba(200,221,194,0.10)' },
+    // Tiny ripple near top
+    { amp: 15, freq: 4.1, speed: 0.0022, yBase: 0.28, color: 'rgba(90,125,79,0.07)'  },
+  ];
+
+  function drawWave(wave, time) {
+    const { amp, freq, speed, yBase, color } = wave;
+    const phase = time * speed * Math.PI * 2;
+    const yC    = H * yBase;
+
+    ctx.beginPath();
+    ctx.moveTo(0, H);                         // bottom-left corner
+
+    // Draw the wavy top edge left → right
+    for (let x = 0; x <= W; x += 3) {
+      const norm = x / W;
+      const y = yC
+        + Math.sin(norm * freq * Math.PI * 2 + phase) * amp
+        + Math.sin(norm * freq * 0.5 * Math.PI * 2 + phase * 0.7) * amp * 0.4;
+      ctx.lineTo(x, y);
+    }
+
+    ctx.lineTo(W, H);                         // bottom-right corner
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    t++;
+    for (const wave of waves) drawWave(wave, t);
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+</script>
+
+</body>
+</html>
